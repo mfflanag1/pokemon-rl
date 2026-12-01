@@ -1,0 +1,77 @@
+{
+  "schema_version": "f42-sampling-diagnostic-plan-v1",
+  "seeds": [
+    7103,
+    8209,
+    9311
+  ],
+  "cells": [
+    "control_stochastic",
+    "assisted_stochastic",
+    "control_greedy",
+    "assisted_greedy"
+  ],
+  "evaluation_pairs": {
+    "baseline-v1": 256,
+    "tactical": 64,
+    "base_power": 32,
+    "random": 32
+  },
+  "workers": 8,
+  "pairs_per_chunk": 4,
+  "max_turns": 240,
+  "execution_cap_seconds": 3600,
+  "expected_counts": {
+    "evaluation_games": 9216,
+    "cells": 12,
+    "opponent_panels": 48,
+    "contrasts": 60,
+    "sampled_replay_games": 96,
+    "optimizer_steps": 0,
+    "teacher_games": 0
+  },
+  "engineering": {
+    "fresh_games": 96,
+    "historical_stochastic_parity_games": 12,
+    "scientific_reuse": false,
+    "fresh_worker_replay_games": 96
+  },
+  "statistics": {
+    "seed": 110642103,
+    "resamples": 20000,
+    "alpha": 0.05,
+    "diagnostic_family_cells": 51,
+    "practical_improvement": 0.05,
+    "max_final_cutoff_rate": 0.05,
+    "family_cells": 9
+  },
+  "primary": "For each seed, baseline-v1 assisted-control under stochastic, assisted-control under greedy, and interaction (Ag-Cg)-(As-Cs). All nine share one multiplicity family.",
+  "contrasts_per_opponent": [
+    "assisted_vs_control_stochastic",
+    "assisted_vs_control_greedy",
+    "greedy_vs_stochastic_control",
+    "greedy_vs_stochastic_assisted",
+    "sampling_interaction"
+  ],
+  "pairing": "One cluster contains both seat orientations and all four cells on an identical team/mechanics schedule. Bootstrap the complete cluster. Different actions may consume different mechanics events.",
+  "sampling_gate": "For each seed: interaction cutoff-aware lower point >= .05, primary-adjusted bootstrap lower bound > 0, all four baseline cutoff rates <= .05. Report all seeds and all contrasts; overall gate requires every seed. This is not a superiority or entropy-only causal gate.",
+  "greedy": "Lowest legal slot attaining the maximum of original masked finite-word distribution probabilities; no RNG. Behavior log_probability is zero, not underlying base-policy log probability. Waiting action -1 with log_probability zero.",
+  "stochastic": "Delegate the original F34 structured batched_actor unchanged. Same actor-seed namespace shared by all cells.",
+  "checkpoints": "All six sealed F41 final cohort-256 checkpoints, with parameters, Adam moments and step 2048 unchanged. No optimizer invoked.",
+  "freshness": "New f42-evaluation namespaces, fixed before outcome observation. Check exact ordered team identity against F41 teacher train/probe/evaluation and quarantine; fail on intersection without replacement.",
+  "verification": "Replay the first seat pair per seed/cell/opponent with eight fresh workers and the same inference capacity as production (96 games); compare complete recorded game records. One-worker engineering check had a single ~3.58e-7 log-probability discrepancy with identical actions and outcomes, preserved separately. Recheck every checkpoint and admitted source hash before/after.",
+  "failure_policy": "Stop on failure without repair/rerun/stitch/resample/dropped cells or outcome-dependent budget change. Keep partial evidence. At one-hour execution cap stop new work and allow bounded cleanup.",
+  "limits": [
+    "Repeated development opponents and official team generation; not held-out-team or public strength.",
+    "Shared F41 corpus and inherited checkpoints are not independent training replication.",
+    "Positive interaction tests sampling-rule contribution; not entropy alone or proof of a training remedy.",
+    "Inconclusive intervals and unresolved cutoffs are retained. No winner selected by seed/checkpoint/sampler.",
+    "Small diagnostic panels and extreme multiplicity-adjusted bootstrap tails have low power and limited tail precision; lack of a detected regression does not establish safety or noninferiority.",
+    "Execution-cap truncation is an incomplete comparison, not a failed statistical learning gate."
+  ],
+  "publication_authorized": false,
+  "public_server_used": false,
+  "final_reserved_data_used": false,
+  "cloud_spending": false,
+  "native_goal_changed": false
+}

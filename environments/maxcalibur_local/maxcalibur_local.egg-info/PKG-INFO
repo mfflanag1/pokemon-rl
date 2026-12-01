@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: maxcalibur-local
+Version: 0.1.0
+Summary: Local Showdown battle taskset and Verifiers environment for the Maxcalibur checkout
+Requires-Python: <3.15,>=3.11
+Requires-Dist: verifiers==0.4.1

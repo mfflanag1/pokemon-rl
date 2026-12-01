@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maxcalibur-local"
+version = "0.1.0"
+description = "Local Showdown battle taskset and Verifiers environment for the Maxcalibur checkout"
+requires-python = ">=3.11,<3.15"
+dependencies = ["verifiers==0.4.1"]
+
+[tool.setuptools]
+packages = ["maxcalibur_local"]

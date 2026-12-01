@@ -1,0 +1,7 @@
+pyproject.toml
+maxcalibur_local/__init__.py
+maxcalibur_local.egg-info/PKG-INFO
+maxcalibur_local.egg-info/SOURCES.txt
+maxcalibur_local.egg-info/dependency_links.txt
+maxcalibur_local.egg-info/requires.txt
+maxcalibur_local.egg-info/top_level.txt

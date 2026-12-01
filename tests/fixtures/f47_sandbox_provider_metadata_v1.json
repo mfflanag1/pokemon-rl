@@ -1,0 +1,26 @@
+{
+  "observed_status": "TERMINATED",
+  "observed_utc": "2026-11-14T17:55:14.372055+00:00",
+  "provider_metadata": {
+    "advancedConfigs": {
+      "vmEgressPolicy": {
+        "accepted": true,
+        "allowlist": null,
+        "appliedGeneration": -1,
+        "denylist": null,
+        "egressProxy": null,
+        "generation": 0,
+        "lanEnabled": false,
+        "rules": null
+      },
+      "vm_arch": "amd64"
+    },
+    "network_allowlist": null,
+    "network_denylist": null
+  },
+  "raw_advanced_default_json_sha256": "37d8052430245b5127f8ba7869d23b66e7dae721909aaa6347c38df6a08ade8f",
+  "schema": "f47-sandbox-provider-metadata-fixture-v1",
+  "scope": "Exact metadata subset from a later GET of the terminated v1 sandbox; not the unretained initial POST or a live RUNNING response. Identity/status substitutions in fake lifecycle tests are synthetic.",
+  "source_path": "artifacts/reviews/f47-prime-cpu-sandbox-repair-v2/provider-readback-fixture.json",
+  "source_sha256": "0e6331cfc270d66a7ec03ffa2815de103da7fc15b2ad4c875a9343f259d61fd3"
+}

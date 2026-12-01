@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maxcalibur · Battle replay desk</title>
+<style>
+:root{color-scheme:dark;--ground:#102222;--field:#173932;--ink:#f4f5e5;--muted:#afc3b8;--line:#486159;--mint:#96ecc8;--amber:#ffd891;--mono:"IBM Plex Mono",Menlo,monospace;--display:"Barlow Condensed","Avenir Next Condensed","Helvetica Neue",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.4 "Avenir Next",system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:32px 28px 48px}header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:3px solid var(--mint);padding-bottom:12px}h1,h2,h3,p{margin:0}h1{font:800 clamp(2rem,6vw,4rem)/1 var(--display);letter-spacing:-.055em}header span,.label,label,.tag,summary{font:600 .76rem/1.4 var(--mono);letter-spacing:.045em}header span,.label,label{color:var(--muted)}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:20px 0}select,button{font:inherit;color:var(--ink);background:#1a302e;border:1px solid var(--line);border-radius:4px}select{display:block;width:100%;padding:8px;margin-top:5px;font-size:1rem}button{padding:8px 14px;cursor:pointer}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.arena{background:radial-gradient(ellipse at 50% 135%,#427055 0%,var(--field) 65%);border:1px solid var(--line);border-radius:8px;overflow:hidden}.strip{background:#132f29;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line)}.tag{color:var(--mint)}#result{color:var(--amber)}.duel{display:grid;grid-template-columns:1fr 1fr}.mon{padding:20px 24px 23px;min-width:0}.mon+.mon{border-left:1px solid var(--line)}.avatar{width:120px;height:90px;image-rendering:pixelated;background-image:url(__ATLAS__);background-size:1440px 12330px;margin:2px 0}.mon h2{font:800 clamp(1.6rem,4.5vw,3.2rem)/1.07 var(--display);letter-spacing:-.04em;overflow-wrap:anywhere}.trainer{color:var(--mint);font:650 .85rem var(--mono)}.foe .trainer{color:var(--amber)}.hp{margin:14px 0 6px;height:9px;border-radius:4px;overflow:hidden;background:#0e2520}.hp i{height:100%;background:var(--mint);display:block;transition:width .18s}.foe .hp i{background:var(--amber)}.details{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font:.77rem var(--mono);color:var(--ink)}
+.navrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.navrow strong{font:700 1.45rem var(--display);margin-right:auto}.bar{width:100%;accent-color:var(--mint);margin:14px 0 6px}.play{background:var(--mint);border-color:var(--mint);color:#14342a;font-weight:750;min-width:5em}.jump{display:flex;flex-wrap:wrap;gap:7px}.jump button{font:.78rem var(--mono)}.turnlog{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}.turnlog h3{font:700 1.55rem var(--display)}ul{list-style:none;margin:8px 0;padding:0}li{padding:5px 0;display:flex;gap:10px;align-items:baseline}li b{font:.68rem var(--mono);color:var(--muted);min-width:4.5em;text-transform:uppercase}li.key{color:var(--amber)}details{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}summary{cursor:pointer;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:.79rem/1.5 var(--mono)}footer{color:var(--muted);font-size:.77rem;margin-top:28px}footer a{color:inherit}
+@media(max-width:620px){main{padding:20px 13px}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:span 2}.mon{padding:12px}.strip{padding:9px 12px}.navrow{gap:6px}.navrow button{padding:7px 10px}.avatar{margin-left:-5px}header span{font-size:.65rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><header><h1>Maxcalibur</h1><span>BATTLE REPLAY DESK</span></header>
+<div class="filters"><label>Experiment<select id="panel"></select></label><label>Team pair<select id="pair"></select></label><label>Maxcalibur seat<select id="seat"><option value="p1">Player 1</option><option value="p2">Player 2</option></select></label></div>
+<section class="arena" aria-label="Battlefield"><div class="strip"><span class="tag">GEN 9 RANDOM BATTLE</span><span id="result" class="tag"></span></div><div class="duel"><article class="mon" id="home"></article><article class="mon foe" id="away"></article></div></section>
+<div class="navrow"><strong id="turn"></strong><button id="prev">Previous</button><button class="play" id="play">Play</button><button id="next">Next</button></div>
+<input class="bar" type="range" aria-label="Battle turn" id="scrub" min="0" value="0" step="1"><div class="jump"><button id="tera">Next Tera</button><button id="ko">Next knockout</button><button id="swap">Swap seats</button><button id="compare" hidden>Compare same seat</button></div>
+<section class="turnlog"><h3>Turn events</h3><ul id="events"></ul><details><summary>Full public log for this turn</summary><pre id="raw"></pre></details></section>
+<details id="examples" hidden><summary>Watch two games where saving Tera had different outcomes</summary><p>Start at the current bot’s first Tera. Choose “Compare same seat” to see the challenger on that turn.</p><div class="jump" id="bookmarks"></div></details>
+<footer>Verified Showdown replays · Pokémon icons from <a href="https://play.pokemonshowdown.com/sprites/">Pokémon Showdown</a> · Pokémon © Nintendo / Creatures / GAME FREAK</footer></main>
+<script type="application/json" id="data">__DATA__</script><script>
+const {panels,icons,examples}=JSON.parse(document.querySelector("#data").textContent);
+const el=id=>document.getElementById(id);
+const option=(value,label)=>new Option(label,value);
+const norm=name=>name.toLowerCase().replace(/[^a-z0-9]/g,"");
+const side=id=>id?.slice(0,2);
+const who=id=>id?.split(": ").slice(1).join(": ") || id || "";
+const blank=()=>({name:"Awaiting lead",species:"",hp:null,status:"",tera:""});
+let game,frames,index=0,timer=null;
+function timeline(g){
+  const active={p1:blank(),p2:blank()},spent={p1:"",p2:""};
+  let frame={turn:0,lines:[],events:[]};
+  const all=[];
+  const finish=()=>all.push({...frame,active:structuredClone(active),spent:{...spent}});
+  const event=(tag,msg,key=false)=>frame.events.push({tag,msg,key});
+  for(const line of g.log){
+    const [,kind,a,b,c]=line.split("|");
+    if(kind==="turn"){finish();frame={turn:Number(a),lines:[],events:[]};}
+    frame.lines.push(line);
+    const s=side(a),m=active[s];
+    function hp(txt){
+      const [cond,flag=""]=txt.split(" "),[v,max]=cond.split("/").map(Number);
+      m.hp=max?Math.round(v*100/max):v===0?0:null;m.status=flag;
+    }
+    if(["switch","drag"].includes(kind)&&m){const species=b.split(",")[0];Object.assign(m,blank(),{name:who(a),species,tera:""});hp(c);event("Switch",species+" took the field.");}
+    else if(kind==="replace"&&m){m.name=who(a);m.species=b.split(",")[0];if(c&&!c.startsWith("["))hp(c);event("Reveal","The active Pokémon was revealed as "+m.species+".");}
+    else if(kind==="-transform"&&m&&active[side(b)]){m.species=active[side(b)].species;event("Form",who(a)+" transformed into "+m.species+".");}
+    else if(["detailschange","-formechange"].includes(kind)&&m){m.species=b.split(",")[0];event("Form",who(a)+" changed to "+m.species+".");}
+    else if(kind==="-terastallize"&&m){spent[s]=b;m.tera=b;event("Tera",who(a)+" Terastallized into "+b+".",true);}
+    else if(kind==="move")event("Move",who(a)+" used "+b+".");
+    else if((kind==="-damage"||kind==="-heal"||kind==="-sethp")&&m){
+      if(who(a)===m.name){hp(b);event(kind==="-heal"?"Heal":kind==="-damage"?"Damage":"HP",who(a)+" reached "+(m.hp??"?")+"% HP.");}
+      else event("HP",who(a)+" · "+b);
+    } else if(kind==="faint"){if(m && m.name===who(a)){m.hp=0;m.status="fnt";}event("Knockout",who(a)+" fainted.",true);}
+    else if(kind==="-status"&&m){if(m.name===who(a))m.status=b;event("Status",who(a)+" · "+b);}
+    else if(kind==="-curestatus"&&m&&m.name===who(a))m.status="";
+    else if(kind==="-boost"||kind==="-unboost")event("Stat",who(a)+" · "+b+" "+(kind==="-boost"?"+":"−")+c);
+    else if(kind==="-sidestart"||kind==="-sideend")event("Field",(a||"").split(":")[0].toUpperCase()+" · "+b+(kind==="-sideend"?" ended":""));
+    else if(kind==="win"||kind==="tie")event("Result",g.score===.5?"Draw.":(g.score===1?"Maxcalibur":"Foul Play")+" won.",true);
+  }
+  finish();return all;
+}
+for(let p=0;p<panels.length;p++)el("panel").add(option(p,panels[p].name));
+function choose(pair=el("pair").value,seat=el("seat").value){
+  stop();const panel=panels[Number(el("panel").value)];el("pair").replaceChildren();
+  for(const n of [...new Set(panel.games.map(g=>g.episode))])el("pair").add(option(n,"Pair "+String(n+1).padStart(3,"0")));
+  el("pair").value=pair!==""?pair:"0";el("seat").value=seat;
+  game=panel.games.find(g=>g.episode===Number(el("pair").value)&&g.side===seat);
+  frames=timeline(game);el("compare").hidden=!panel.name.startsWith("F74");index=0;el("scrub").max=frames.length-1;draw();
+}
+function paint(id,m,trainer,spent){
+  const box=el(id);box.replaceChildren();
+  function add(tag,cls,txt){const x=document.createElement(tag);x.className=cls;x.textContent=txt;box.append(x);return x;}
+  add("div","trainer",trainer);
+  const icon=add("div","avatar",""),num=icons[norm(m.species)]??0;
+  icon.style.backgroundPosition=(-120*(num%12))+"px "+(-90*Math.floor(num/12))+"px";
+  add("h2","",m.species||m.name);
+  const h=add("div","hp",""),i=document.createElement("i");i.style.width=(m.hp??0)+"%";h.append(i);
+  const detail=add("div","details","");const left=document.createElement("span");left.textContent=(m.hp??"—")+"% HP"+(m.status?" · "+m.status.toUpperCase():"");const right=document.createElement("span");
+  right.textContent=spent?"Tera used · "+spent:"Tera available";detail.append(left,right);
+}
+function target(tag){return frames.findIndex((f,i)=>i>index&&f.events.some(e=>e.tag===tag));}
+function draw(){
+  const f=frames[index],other=game.side==="p1"?"p2":"p1";
+  paint("home",f.active[game.side],"Maxcalibur · "+game.side.toUpperCase(),f.spent[game.side]);
+  paint("away",f.active[other],"Foul Play · "+other.toUpperCase(),f.spent[other]);
+  el("turn").textContent=index?"Turn "+f.turn+" / "+frames.at(-1).turn:"Opening leads";
+  el("result").textContent=index===frames.length-1?(game.score===1?"MAXCALIBUR WINS":game.score===0?"FOUL PLAY WINS":game.score===.5?"DRAW":"UNRESOLVED"):"";
+  el("scrub").value=index;history.replaceState(null,"","#panel="+el("panel").value+"&pair="+(game.episode+1)+"&seat="+game.side+"&turn="+f.turn);el("prev").disabled=index===0;el("next").disabled=index===frames.length-1;
+  el("tera").disabled=target("Tera")<0;el("ko").disabled=target("Knockout")<0;
+  el("events").replaceChildren(...f.events.map(e=>{const li=document.createElement("li");if(e.key)li.className="key";const b=document.createElement("b");b.textContent=e.tag;li.append(b,document.createTextNode(e.msg));return li;}));el("raw").textContent=f.lines.join("\n");
+}
+function stop(){clearInterval(timer);timer=null;el("play").textContent="Play";}
+function go(n){stop();index=Math.max(0,Math.min(n,frames.length-1));draw();}
+el("play").onclick=()=>{if(timer){stop();return;}if(index===frames.length-1)index=0;draw();el("play").textContent="Pause";timer=setInterval(()=>{index++;draw();if(index>=frames.length-1)stop();},1100);};
+el("prev").onclick=()=>go(index-1);el("next").onclick=()=>go(index+1);el("scrub").oninput=e=>go(Number(e.target.value));
+el("tera").onclick=()=>go(target("Tera"));el("ko").onclick=()=>go(target("Knockout"));el("swap").onclick=()=>choose(el("pair").value,game.side==="p1"?"p2":"p1");
+el("compare").onclick=()=>{const turn=frames[index].turn,other=panels.findIndex((p,i)=>p.name.startsWith("F74")&&i!==Number(el("panel").value));if(other<0)return;el("panel").value=String(other);choose();go(Math.min(turn,frames.length-1));};
+for(const id of ["panel","pair","seat"])el(id).onchange=()=>choose();
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","BUTTON","SUMMARY"].includes(e.target.tagName))return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();go(index+(e.key==="ArrowRight"?1:-1));}});
+if(examples){
+  const current=panels.findIndex(p=>p.name==="F74 · Current bot");
+  for(const [key,g] of Object.entries(examples)){
+    if(current<0)break;
+    const b=document.createElement("button");
+    b.textContent="Pair "+String(g.pair).padStart(3,"0")+" · "+(key==="improved"?"loss to win":"win to loss");
+    b.onclick=()=>{el("panel").value=String(current);choose(String(g.pair-1),g.seat);go(g.current_tera);el("compare").focus();};
+    el("bookmarks").append(b);el("examples").hidden=false;
+  }
+}
+const q=new URLSearchParams(location.hash.slice(1));
+const initialPanel=Number(q.get("panel")??(panels.length>1?1:0)),initialPair=Number(q.get("pair")||1),initialTurn=Number(q.get("turn")||0);
+if(Number.isInteger(initialPanel)&&panels[initialPanel])el("panel").value=String(initialPanel);
+choose(String(Number.isInteger(initialPair)&&initialPair>=1&&initialPair<=128?initialPair-1:0),q.get("seat")==="p2"?"p2":"p1");
+if(Number.isInteger(initialTurn)&&initialTurn>0)go(initialTurn);
+</script></html>
